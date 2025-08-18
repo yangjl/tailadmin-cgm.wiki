@@ -1,5 +1,43 @@
 # Overall layout
 
+
+Here’s a concise recap of the dashboard layout and role logic.
+
+#### Authentication and role
+
+- `dashboard/layout.tsx` (server)
+- Calls auth(); if no user, redirect("/")
+- Reads `session.user.role → "admin" | "organizer" | "mentor" | "user" | null`
+- Wraps children with Providers and RoleProvider (client) so role is available via useRole()
+
+#### Layout skeleton
+
+- Left fixed sidebar: DesktopNav (hidden on small screens)
+- Top bar: MobileNav (sheet menu), DashboardBreadcrumb (dynamic), SearchInput, User
+- Content area: section renders the current page
+- Analytics at the bottom
+
+#### Role sharing and nav `@/componenets/dashboard-layout`
+
+- RoleProvider (client) exposes `useRole()`
+- `nav-config.ts` holds a single NAV array: { key, label, href, roles: ["all" | role] }
+- `getNavItems(role)` filters items by role
+- `DesktopNav` and `MobileNav` call `useRole() + getNavItems(role)` and render from the same config
+- `IconFor` receives navKey (not key) to avoid React’s reserved prop issue
+- Icons: lucide-react; logo served from [logo.svg]
+
+#### Admin-only subtree
+
+- `admin/layout.tsx` (server)
+- If `role !== "admin", redirect("/dashboard")`
+- Any route under `/dashboard/admin` is admin-only by design
+
+
+
+------------------
+
+Date: August 18: v0.2.0
+
 Here’s how the dashboard layout works end-to-end.
 
 #### Route: `dashboard/layout.tsx` (Server Component)
